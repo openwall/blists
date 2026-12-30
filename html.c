@@ -154,13 +154,16 @@ static int detect_email(const char *what, const char *at, const char *end)
 	/* At-sign where expected, or RFC 5322 dot-atom excluding CFWS */
 	static struct match_charset match_atom;
 	match_char_init(&match_atom, "azAZ09", "!#$%&\'*+-/=?^_`{|}~.");
-	for (ptr = at - 1; ptr <= at + 4; ptr++) {
-		if ((ptr == at && *ptr == '@') || match_char(&match_atom, *ptr))
+	for (ptr = at - 1; ptr < end; ptr++) {
+		if ((ptr == at && *ptr == '@') || match_char(&match_atom, *ptr)) {
+			if (ptr >= at + 4 && *(ptr - 2) == '.' && *(ptr - 1) != '.' && *ptr != '.')
+				return 1;
 			continue;
+		}
 		return 0;
 	}
 
-	return 1;
+	return 0;
 }
 
 static void buffer_append_filename(struct buffer *dst, const char *fn, int text)
